@@ -4,11 +4,13 @@
  */
 
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCartContext } from '../contexts/CartContext';
 import CartItem from '../components/Cart/CartItem';
 import './CartPage.css';
 
 const CartPage: React.FC = () => {
+  const navigate = useNavigate();
   const { cart, clearCart } = useCartContext();
 
   if (cart.items.length === 0) {
@@ -19,9 +21,9 @@ const CartPage: React.FC = () => {
           <div className="empty-cart-content">
             <h2>Your cart is empty</h2>
             <p>Add some delicious pies to get started!</p>
-            <a href="/" className="btn-primary">
+            <Link to="/" className="btn-primary">
               Continue Shopping
-            </a>
+            </Link>
           </div>
         </div>
       </main>
@@ -61,7 +63,10 @@ const CartPage: React.FC = () => {
               <span>Total:</span>
               <span>${cart.totalPrice.toFixed(2)}</span>
             </div>
-            <button className="btn-primary checkout-btn">
+            <button
+              className="btn-primary checkout-btn"
+              onClick={() => navigate('/checkout')}
+            >
               Proceed to Checkout
             </button>
           </div>
