@@ -1,112 +1,49 @@
 /**
  * usePies Hook - React hook for pie data management
- * Converts fetchPies and fetchMonthly functions to React hooks
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import { Pie, UsePiesReturn } from '../types/pie';
 import { pieService } from '../services/pieService';
+import { useAsyncFetch } from './useAsyncFetch';
+
+const EMPTY_PIES: Pie[] = [];
 
 export const usePies = (category?: string): UsePiesReturn => {
-  const [pies, setPies] = useState<Pie[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const fetcher = useCallback(() => pieService.getPies(category), [category]);
+  const { data, loading, error, refetch } = useAsyncFetch<Pie[]>(
+    fetcher,
+    EMPTY_PIES,
+    [category],
+    'Failed to fetch pies'
+  );
 
-  const fetchPies = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const data = await pieService.getPies(category);
-      setPies(data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch pies';
-      setError(errorMessage);
-      console.error('Error fetching pies:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [category]);
-
-  useEffect(() => {
-    fetchPies();
-  }, [fetchPies]);
-
-  return {
-    pies,
-    loading,
-    error,
-    refetch: fetchPies
-  };
+  return { pies: data, loading, error, refetch };
 };
 
 export const useMonthlyPies = (): UsePiesReturn => {
-  const [pies, setPies] = useState<Pie[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const fetcher = useCallback(() => pieService.getMonthlyPies(), []);
+  const { data, loading, error, refetch } = useAsyncFetch<Pie[]>(
+    fetcher,
+    EMPTY_PIES,
+    [],
+    'Failed to fetch monthly pies'
+  );
 
-  const fetchMonthlyPies = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const data = await pieService.getMonthlyPies();
-      setPies(data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch monthly pies';
-      setError(errorMessage);
-      console.error('Error fetching monthly pies:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchMonthlyPies();
-  }, [fetchMonthlyPies]);
-
-  return {
-    pies,
-    loading,
-    error,
-    refetch: fetchMonthlyPies
-  };
+  return { pies: data, loading, error, refetch };
 };
 
 export const useSearchPies = (query: string, category?: string): UsePiesReturn => {
-  const [pies, setPies] = useState<Pie[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const enabled = query.trim().length > 0;
+  const fetcher = useCallback(() => pieService.searchPies(query, category), [query, category]);
 
-  const searchPies = useCallback(async () => {
-    if (!query.trim()) {
-      setPies([]);
-      return;
-    }
+  const { data, loading, error, refetch } = useAsyncFetch<Pie[]>(
+    fetcher,
+    EMPTY_PIES,
+    [query, category],
+    'Failed to search pies',
+    enabled
+  );
 
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const data = await pieService.searchPies(query, category);
-      setPies(data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to search pies';
-      setError(errorMessage);
-      console.error('Error searching pies:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [query, category]);
-
-  useEffect(() => {
-    searchPies();
-  }, [searchPies]);
-
-  return {
-    pies,
-    loading,
-    error,
-    refetch: searchPies
-  };
+  return { pies: data, loading, error, refetch };
 };

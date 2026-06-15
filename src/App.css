@@ -123,6 +123,13 @@ body {
   color: var(--accent);
 }
 
+/* Shared two-column page layout */
+.two-column-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+}
+
 /* Buttons - matching original */
 .btn-primary {
   background: #E6B17E;
@@ -169,6 +176,10 @@ body {
   .category-links {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  .two-column-layout {
+    grid-template-columns: 1fr;
   }
   
   .featured h2,

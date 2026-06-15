@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { PieCardProps } from '../../types/pie';
+import { formatPrice } from '../../utils/formatters';
 import './PieCard.css';
 
 const PieCard: React.FC<PieCardProps> = ({ pie, onAddToCart }) => {
@@ -21,7 +22,7 @@ const PieCard: React.FC<PieCardProps> = ({ pie, onAddToCart }) => {
       />
       <h3 className="pie-title">{pie.name}</h3>
       <p className="pie-description">{pie.description || ''}</p>
-      <div className="pie-price">${pie.price.toFixed(2)}</div>
+      <div className="pie-price">{formatPrice(pie.price)}</div>
       <button 
         className="btn-primary pie-add-button"
         onClick={handleAddToCart}

@@ -6,6 +6,7 @@
 import React from 'react';
 import { CartItemProps } from '../../types/pie';
 import { useCartContext } from '../../contexts/CartContext';
+import { formatPrice } from '../../utils/formatters';
 
 const CartItem: React.FC<CartItemProps> = ({ item, onRemove, onUpdateQuantity }) => {
   const { removeFromCart, updateQuantity } = useCartContext();
@@ -26,13 +27,13 @@ const CartItem: React.FC<CartItemProps> = ({ item, onRemove, onUpdateQuantity })
     }
   };
 
-  const itemTotal = (item.price * item.quantity).toFixed(2);
+  const itemTotal = formatPrice(item.price * item.quantity);
 
   return (
     <div className="cart-item">
       <div className="cart-item-left">
         <strong>{item.name}</strong>
-        <div className="cart-item-price">${item.price.toFixed(2)} each</div>
+        <div className="cart-item-price">{formatPrice(item.price)} each</div>
       </div>
       
       <div className="cart-item-right">
@@ -55,7 +56,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, onRemove, onUpdateQuantity })
           </button>
         </div>
         
-        <div className="cart-item-total">${itemTotal}</div>
+        <div className="cart-item-total">{itemTotal}</div>
         
         <button 
           className="cart-remove"

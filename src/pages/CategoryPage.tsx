@@ -1,79 +1,53 @@
 /**
- * CategoryPage Component - React version of category pages
- * Displays pies for a specific category with search functionality
+ * CategoryPage Component - Category listing with search
  */
 
 import React, { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useCartContext } from '../contexts/CartContext';
 import { usePies } from '../hooks/usePies';
-import PieCard from   '../components/PieCard/PieCard';
-import SearchBar from   '../components/SearchBar/SearchBar';
+import PieCard from '../components/PieCard/PieCard';
+import SearchBar from '../components/SearchBar/SearchBar';
+import { LoadingState, ErrorState } from '../components/PageState/PageState';
+import { getCategoryTitle, isPieCategory } from '../utils/categories';
+import { filterPiesByQuery } from '../utils/pieFilters';
 import './CategoryPage.css';
 
 const CategoryPage: React.FC = () => {
   const { category } = useParams<{ category: string }>();
   const { addToCart } = useCartContext();
   const [searchQuery, setSearchQuery] = useState('');
-  
-  const { pies, loading, error } = usePies(category as 'fruit' | 'cheesecake' | 'seasonal');
 
-  const filteredPies = useMemo(() => {
-    if (!searchQuery.trim()) return pies;
-    
-    const query = searchQuery.toLowerCase();
-    return pies.filter((pie: any) => 
-      pie.name.toLowerCase().includes(query) ||
-      pie.description.toLowerCase().includes(query)
-    );
-  }, [pies, searchQuery]);
+  const { pies, loading, error } = usePies(
+    isPieCategory(category) ? category : undefined
+  );
 
-  const handleAddToCart = (pie: any) => {
-    addToCart(pie);
-  };
-
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-  };
-
-  const getCategoryTitle = (category: string | undefined) => {
-    switch (category) {
-      case 'fruit': return 'Fruit Pies';
-      case 'cheesecake': return 'Cheesecakes';
-      case 'seasonal': return 'Seasonal Pies';
-      default: return 'All Pies';
-    }
-  };
+  const categoryTitle = getCategoryTitle(category);
+  const filteredPies = useMemo(
+    () => filterPiesByQuery(pies, searchQuery),
+    [pies, searchQuery]
+  );
 
   if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="loading-spinner">Loading pies...</div>
-      </div>
-    );
+    return <LoadingState message="Loading pies..." />;
   }
 
   if (error) {
-    return (
-      <div className="error-container">
-        <h2>Failed to load pies</h2>
-        <p>{error}</p>
-      </div>
-    );
+    return <ErrorState title="Failed to load pies" message={error} />;
   }
 
   return (
     <main className="container">
       <section className="page-header">
-        <h1>{getCategoryTitle(category)}</h1>
-        <p>Discover our delicious {getCategoryTitle(category).toLowerCase()}</p>
+        <h1>{categoryTitle}</h1>
+        <p>Discover our delicious {categoryTitle.toLowerCase()}</p>
       </section>
 
       <section className="search-section">
-        <SearchBar 
+        <SearchBar
           value={searchQuery}
-          onChange={handleSearchChange}
-          placeholder={`Search ${getCategoryTitle(category).toLowerCase()}...`}
+          onChange={setSearchQuery}
+          placeholder={`Search ${categoryTitle.toLowerCase()}...`}
         />
       </section>
 
@@ -83,19 +57,14 @@ const CategoryPage: React.FC = () => {
             <div className="no-results">
               <h3>No pies found</h3>
               <p>
-                {searchQuery 
+                {searchQuery
                   ? `No pies match "${searchQuery}". Try a different search term.`
-                  : 'No pies available in this category.'
-                }
+                  : 'No pies available in this category.'}
               </p>
             </div>
           ) : (
-            filteredPies.map((pie: any) => (
-              <PieCard 
-                key={pie.id} 
-                pie={pie} 
-                onAddToCart={handleAddToCart}
-              />
+            filteredPies.map((pie) => (
+              <PieCard key={pie.id} pie={pie} onAddToCart={addToCart} />
             ))
           )}
         </div>

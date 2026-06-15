@@ -6,6 +6,7 @@
 import React from 'react';
 import { CartProps } from '../../types/pie';
 import { useCartContext } from '../../contexts/CartContext';
+import { formatPrice } from '../../utils/formatters';
 import CartItem from './CartItem';
 import './Cart.css';
 
@@ -37,7 +38,7 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
         {cart.items.length > 0 && (
           <div className="cart-footer">
             <div className="cart-total">
-              Total: ${cart.totalPrice.toFixed(2)}
+              Total: {formatPrice(cart.totalPrice)}
             </div>
             <button 
               className="btn-secondary cart-clear"

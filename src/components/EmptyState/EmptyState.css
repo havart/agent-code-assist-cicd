@@ -1,0 +1,37 @@
+/* EmptyState Component Styles */
+.empty-state-page {
+  text-align: center;
+  padding: 3rem 0;
+}
+
+.empty-state-page h1 {
+  margin-bottom: 2rem;
+  color: #2c3e50;
+  font-size: 2.5rem;
+}
+
+.empty-state-card {
+  background: white;
+  padding: 3rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-state-card h2 {
+  margin: 0 0 1rem;
+  color: #666;
+  font-size: 1.5rem;
+}
+
+.empty-state-card p {
+  margin: 0 0 2rem;
+  color: #999;
+}
+
+@media (max-width: 768px) {
+  .empty-state-page h1 {
+    font-size: 2rem;
+  }
+}
